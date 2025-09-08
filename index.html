@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend Editor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4a86e8;
+            --secondary: #673ab7;
+            --dark-bg: #1e1e1e;
+            --dark-panel: #2d2d30;
+            --dark-text: #e0e0e0;
+            --light-bg: #f5f5f5;
+            --light-panel: #ffffff;
+            --light-text: #333333;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --border-radius: 6px;
+            --transition: all 0.3s ease;
+        }
+
+        .dark-mode {
+            --bg: var(--dark-bg);
+            --panel-bg: var(--dark-panel);
+            --text: var(--dark-text);
+            --border: #444;
+            --tab-bg: #333;
+            --tab-active: #4a86e8;
+            --icon-color: #e0e0e0;
+        }
+
+        .light-mode {
+            --bg: var(--light-bg);
+            --panel-bg: var(--light-panel);
+            --text: var(--light-text);
+            --border: #ddd;
+            --tab-bg: #f0f0f0;
+            --tab-active: #e0e0e0;
+            --icon-color: #555;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: var(--transition);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--icon-color);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--panel-bg);
+            border-right: 1px solid var(--border);
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .sidebar-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .sidebar-tab {
+            padding: 12px 15px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .sidebar-tab:hover {
+            background-color: var(--tab-bg);
+        }
+
+        .sidebar-tab.active {
+            background-color: var(--tab-active);
+            color: white;
+        }
+
+        .editor-preview-container {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        @media (min-width: 992px) {
+            .editor-preview-container {
+                flex-direction: row;
+            }
+        }
+
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 300px;
+            border-right: 1px solid var(--border);
+        }
+
+        .editor-tabs {
+            display: flex;
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .editor-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: var(--tab-bg);
+            border-right: 1px solid var(--border);
+        }
+
+        .editor-tab.active {
+            background-color: var(--panel-bg);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .code-editor {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .preview-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 300px;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .preview-title {
+            font-weight: 500;
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .preview {
+            flex: 1;
+            background-color: white;
+            border: none;
+        }
+
+        .resize-handle {
+            height: 5px;
+            background-color: var(--border);
+            cursor: row-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (min-width: 992px) {
+            .resize-handle {
+                width: 5px;
+                height: auto;
+                cursor: col-resize;
+            }
+        }
+
+        .resize-handle::after {
+            content: "⦁⦁⦁⦁";
+            color: var(--text);
+            font-size: 8px;
+            letter-spacing: -1px;
+        }
+
+        @media (min-width: 992px) {
+            .resize-handle::after {
+                content: "⦁⦁⦁⦁";
+                letter-spacing: -2px;
+                writing-mode: vertical-rl;
+            }
+        }
+
+        .console-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: 200px;
+            border-top: 1px solid var(--border);
+        }
+
+        .console-header {
+            padding: 10px 15px;
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .console-content {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            font-family: monospace;
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 3px 5px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .log-error {
+            border-left-color: var(--danger);
+            color: #ff6b6b;
+        }
+
+        .log-warn {
+            border-left-color: var(--warning);
+            color: #ffd93d;
+        }
+
+        .footer {
+            padding: 10px 20px;
+            text-align: center;
+            background-color: var(--panel-bg);
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .favorites-list, .recent-list {
+            margin-top: 15px;
+        }
+        
+        .favorite-item, .recent-item {
+            padding: 10px;
+            border-radius: var(--border-radius);
+            margin-bottom: 8px;
+            background-color: var(--tab-bg);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .favorite-item:hover, .recent-item:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .favorite-actions, .recent-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .favorite-item:hover .action-btn,
+        .recent-item:hover .action-btn {
+            color: white;
+        }
+        
+        .ui-library-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .ui-component {
+            padding: 10px;
+            border-radius: var(--border-radius);
+            background-color: var(--tab-bg);
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .ui-component:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .api-client {
+            margin-top: 15px;
+        }
+        
+        .api-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .api-input {
+            padding: 8px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border);
+            background-color: var(--panel-bg);
+            color: var(--text);
+        }
+        
+        .api-response {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: var(--border-radius);
+            background-color: var(--tab-bg);
+            height: 150px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <header class="app-header">
+        <div class="logo">
+            <i class="fas fa-code"></i>
+            <span>Frontend Editor</span>
+        </div>
+        <div class="controls">
+            <button class="btn" id="run-btn">
+                <i class="fas fa-play"></i> Run
+            </button>
+            <button class="btn btn-success" id="save-btn">
+                <i class="fas fa-save"></i> Save
+            </button>
+            <button class="theme-toggle" id="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <nav class="sidebar-tabs">
+                <a href="#" class="sidebar-tab active" data-tab="recent">
+                    <i class="fas fa-history"></i> Recent
+                </a>
+                <a href="#" class="sidebar-tab" data-tab="favorites">
+                    <i class="fas fa-star"></i> Favorites
+                </a>
+                <a href="#" class="sidebar-tab" data-tab="ui-library">
+                    <i class="fas fa-palette"></i> UI Library
+                </a>
+                <a href="#" class="sidebar-tab" data-tab="api-client">
+                    <i class="fas fa-plug"></i> API Client
+                </a>
+                <a href="#" class="sidebar-tab" data-tab="console">
+                    <i class="fas fa-terminal"></i> Console
+                </a>
+            </nav>
+            
+            <div class="tab-content active" id="recent-tab">
+                <h3>Recent Projects</h3>
+                <div class="recent-list" id="recent-list">
+                    <div class="recent-item">
+                        <span>Welcome Project</span>
+                        <div class="recent-actions">
+                            <button class="action-btn" title="Load"><i class="fas fa-download"></i></button>
+                            <button class="action-btn" title="Add to Favorites"><i class="fas fa-star"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="favorites-tab">
+                <h3>Favorites</h3>
+                <div class="favorites-list" id="favorites-list">
+                    <div class="favorite-item">
+                        <span>Sample Project</span>
+                        <div class="favorite-actions">
+                            <button class="action-btn" title="Load"><i class="fas fa-download"></i></button>
+                            <button class="action-btn" title="Remove"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="ui-library-tab">
+                <h3>UI Components</h3>
+                <div class="ui-library-grid">
+                    <div class="ui-component" data-component="button">Button</div>
+                    <div class="ui-component" data-component="card">Card</div>
+                    <div class="ui-component" data-component="navbar">Navbar</div>
+                    <div class="ui-component" data-component="form">Form</div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="api-client-tab">
+                <h3>API Client</h3>
+                <div class="api-client">
+                    <select class="api-input" id="api-method">
+                        <option>GET</option>
+                        <option>POST</option>
+                        <option>PUT</option>
+                        <option>DELETE</option>
+                    </select>
+                    <input type="text" class="api-input" placeholder="API URL" id="api-url">
+                    <textarea class="api-input" placeholder="Request Body (JSON)" id="api-body" rows="4"></textarea>
+                    <button class="btn" id="api-send">Send Request</button>
+                    <div class="api-response" id="api-response">Response will appear here</div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="console-tab">
+                <h3>Console Output</h3>
+                <div class="console-content" id="sidebar-console">
+                    <div class="log-entry">Console output will appear here</div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="editor-preview-container">
+            <div class="editor-container">
+                <div class="editor-tabs">
+                    <div class="editor-tab active" data-editor="html">HTML</div>
+                    <div class="editor-tab" data-editor="css">CSS</div>
+                    <div class="editor-tab" data-editor="js">JavaScript</div>
+                </div>
+                <div class="code-editor" id="html-editor"></div>
+                <div class="code-editor" id="css-editor" style="display: none;"></div>
+                <div class="code-editor" id="js-editor" style="display: none;"></div>
+            </div>
+
+            <div class="resize-handle"></div>
+
+            <div class="preview-container">
+                <div class="preview-header">
+                    <h3 class="preview-title">Live Preview</h3>
+                    <div class="preview-actions">
+                        <button class="btn btn-warning" id="refresh-btn">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <iframe class="preview" id="preview-frame"></iframe>
+                
+                <div class="console-container">
+                    <div class="console-header">
+                        <i class="fas fa-terminal"></i>
+                        <span>Console</span>
+                    </div>
+                    <div class="console-content" id="console-output">
+                        <div class="log-entry">Console ready. Code output will appear here.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>Frontend Editor &copy; 2023 | Write code and see results in real-time</p>
+    </footer>
+
+    <!-- Load Monaco Editor -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/loader.js"></script>
+    <script>
+        // Initialize Monaco Editor
+        require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs' }});
+        require(['vs/editor/editor.main'], function() {
+            // Set default code content
+            const htmlCode = `<!DOCTYPE html>
+<html>
+<head>
+    <title>My Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #4a86e8;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Hello, Frontend Developer!</h1>
+        <p>Welcome to the Frontend Editor. Start writing HTML, CSS, and JavaScript code.</p>
+        <button onclick="showMessage()">Click Me</button>
+        <div id="output"></div>
+    </div>
+    <script>
+        function showMessage() {
+            document.getElementById('output').innerHTML = '<p>Button clicked! Now try writing your own code.</p>';
+        }
+    <\/script>
+</body>
+</html>`;
+
+            const cssCode = `/* Add your CSS styles here */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #333;
+}
+
+button {
+    background-color: #4a86e8;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover {
+    background-color: #3a76d8;
+}`;
+
+            const jsCode = `// Add your JavaScript here
+console.log('Hello from the console!');
+
+// Example interactive function
+function changeBackground() {
+    const colors = ['#f5f5f5', '#fffde7', '#e8f5e9', '#e3f2fd', '#fce4ec'];
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    document.body.style.backgroundColor = randomColor;
+}
+
+// Call function every 5 seconds
+setInterval(changeBackground, 5000);`;
+
+            // Create editors
+            const htmlEditor = monaco.editor.create(document.getElementById('html-editor'), {
+                value: htmlCode,
+                language: 'html',
+                theme: 'vs-dark',
+                automaticLayout: true,
+                minimap: { enabled: false }
+            });
+
+            const cssEditor = monaco.editor.create(document.getElementById('css-editor'), {
+                value: cssCode,
+                language: 'css',
+                theme: 'vs-dark',
+                automaticLayout: true,
+                minimap: { enabled: false }
+            });
+
+            const jsEditor = monaco.editor.create(document.getElementById('js-editor'), {
+                value: jsCode,
+                language: 'javascript',
+                theme: 'vs-dark',
+                automaticLayout: true,
+                minimap: { enabled: false }
+            });
+
+            // Store editors in array for easy access
+            const editors = {
+                html: htmlEditor,
+                css: cssEditor,
+                js: jsEditor
+            };
+
+            // Current active editor
+            let activeEditor = 'html';
+
+            // Function to update preview
+            function updatePreview() {
+                const html = editors.html.getValue();
+                const css = editors.css.getValue();
+                const js = editors.js.getValue();
+                
+                // Extract HTML content between body tags or use full HTML
+                const bodyContent = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+                const content = bodyContent ? bodyContent[1] : html;
+                
+                const previewFrame = document.getElementById('preview-frame');
+                const preview = previewFrame.contentDocument || previewFrame.contentWindow.document;
+                
+                preview.open();
+                preview.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <style>${css}</style>
+                    </head>
+                    <body>
+                        ${content}
+                        <script>
+                            // Override console.log to capture logs
+                            const originalLog = console.log;
+                            const originalError = console.error;
+                            const originalWarn = console.warn;
+                            
+                            console.log = function() {
+                                originalLog.apply(console, arguments);
+                                window.parent.postMessage({
+                                    type: 'console',
+                                    level: 'log',
+                                    arguments: Array.from(arguments)
+                                }, '*');
+                            };
+                            
+                            console.error = function() {
+                                originalError.apply(console, arguments);
+                                window.parent.postMessage({
+                                    type: 'console',
+                                    level: 'error',
+                                    arguments: Array.from(arguments)
+                                }, '*');
+                            };
+                            
+                            console.warn = function() {
+                                originalWarn.apply(console, arguments);
+                                window.parent.postMessage({
+                                    type: 'console',
+                                    level: 'warn',
+                                    arguments: Array.from(arguments)
+                                }, '*');
+                            };
+                            
+                            // Error handling
+                            window.addEventListener('error', function(e) {
+                                window.parent.postMessage({
+                                    type: 'console',
+                                    level: 'error',
+                                    arguments: [e.error.toString() + " at " + e.filename + ":" + e.lineno + ":" + e.colno]
+                                }, '*');
+                            });
+                        <\/script>
+                        <script>${js}<\/script>
+                    </body>
+                    </html>
+                `);
+                preview.close();
+            }
+
+            // Listen for messages from the iframe
+            window.addEventListener('message', function(event) {
+                if (event.data.type === 'console') {
+                    const consoleOutput = document.getElementById('console-output');
+                    const sidebarConsole = document.getElementById('sidebar-console');
+                    const logEntry = document.createElement('div');
+                    logEntry.className = `log-entry log-${event.data.level}`;
+                    
+                    // Format the log message
+                    const message = event.data.arguments.map(arg => {
+                        if (typeof arg === 'object') {
+                            return JSON.stringify(arg);
+                        }
+                        return arg;
+                    }).join(' ');
+                    
+                    logEntry.textContent = message;
+                    consoleOutput.appendChild(logEntry);
+                    consoleOutput.scrollTop = consoleOutput.scrollHeight;
+                    
+                    // Also add to sidebar console if active
+                    if (document.getElementById('console-tab').classList.contains('active')) {
+                        const sidebarLogEntry = logEntry.cloneNode(true);
+                        sidebarConsole.appendChild(sidebarLogEntry);
+                        sidebarConsole.scrollTop = sidebarConsole.scrollHeight;
+                    }
+                }
+            });
+
+            // Initialize preview
+            updatePreview();
+
+            // Set up editor tab switching
+            document.querySelectorAll('.editor-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Update active tab UI
+                    document.querySelectorAll('.editor-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show the selected editor, hide others
+                    const editorType = this.getAttribute('data-editor');
+                    document.querySelectorAll('.code-editor').forEach(editor => {
+                        editor.style.display = 'none';
+                    });
+                    document.getElementById(`${editorType}-editor`).style.display = 'block';
+                    
+                    activeEditor = editorType;
+                });
+            });
+
+            // Set up sidebar tab switching
+            document.querySelectorAll('.sidebar-tab').forEach(tab => {
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Update active tab UI
+                    document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show the selected tab content, hide others
+                    const tabId = this.getAttribute('data-tab');
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+
+            // Set up theme toggle
+            const themeToggle = document.getElementById('theme-toggle');
+            themeToggle.addEventListener('click', function() {
+                const isDark = document.body.classList.contains('dark-mode');
+                document.body.classList.toggle('dark-mode', !isDark);
+                document.body.classList.toggle('light-mode', isDark);
+                
+                // Update button icon
+                const icon = themeToggle.querySelector('i');
+                icon.classList.toggle('fa-moon', isDark);
+                icon.classList.toggle('fa-sun', !isDark);
+                
+                // Update editor theme
+                const theme = isDark ? 'vs' : 'vs-dark';
+                Object.values(editors).forEach(editor => {
+                    monaco.editor.setTheme(theme);
+                });
+            });
+
+            // Set up run button
+            document.getElementById('run-btn').addEventListener('click', updatePreview);
+            document.getElementById('refresh-btn').addEventListener('click', updatePreview);
+
+            // Set up save button
+            document.getElementById('save-btn').addEventListener('click', function() {
+                const codeData = {
+                    html: editors.html.getValue(),
+                    css: editors.css.getValue(),
+                    js: editors.js.getValue(),
+                    timestamp: new Date().getTime()
+                };
+                
+                localStorage.setItem('frontendEditorCode', JSON.stringify(codeData));
+                
+                // Add to recent list
+                addToRecent('Saved Project', codeData);
+                
+                // Show save confirmation
+                const btn = this;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Saved!';
+                btn.classList.add('btn-success');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('btn-success');
+                }, 2000);
+            });
+
+            // Add to recent list function
+            function addToRecent(name, codeData) {
+                const recentList = document.getElementById('recent-list');
+                const recentItem = document.createElement('div');
+                recentItem.className = 'recent-item';
+                recentItem.innerHTML = `
+                    <span>${name}</span>
+                    <div class="recent-actions">
+                        <button class="action-btn" title="Load"><i class="fas fa-download"></i></button>
+                        <button class="action-btn" title="Add to Favorites"><i class="fas fa-star"></i></button>
+                    </div>
+                `;
+                
+                // Add load functionality
+                recentItem.querySelector('.recent-actions .action-btn:first-child').addEventListener('click', function() {
+                    editors.html.setValue(codeData.html);
+                    editors.css.setValue(codeData.css);
+                    editors.js.setValue(codeData.js);
+                    updatePreview();
+                });
+                
+                // Add to favorites functionality
+                recentItem.querySelector('.recent-actions .action-btn:last-child').addEventListener('click', function() {
+                    addToFavorites(name, codeData);
+                });
+                
+                recentList.appendChild(recentItem);
+            }
+            
+            // Add to favorites function
+            function addToFavorites(name, codeData) {
+                const favoritesList = document.getElementById('favorites-list');
+                const favoriteItem = document.createElement('div');
+                favoriteItem.className = 'favorite-item';
+                favoriteItem.innerHTML = `
+                    <span>${name}</span>
+                    <div class="favorite-actions">
+                        <button class="action-btn" title="Load"><i class="fas fa-download"></i></button>
+                        <button class="action-btn" title="Remove"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                
+                // Add load functionality
+                favoriteItem.querySelector('.favorite-actions .action-btn:first-child').addEventListener('click', function() {
+                    editors.html.setValue(codeData.html);
+                    editors.css.setValue(codeData.css);
+                    editors.js.setValue(codeData.js);
+                    updatePreview();
+                });
+                
+                // Add remove functionality
+                favoriteItem.querySelector('.favorite-actions .action-btn:last-child').addEventListener('click', function() {
+                    favoriteItem.remove();
+                });
+                
+                favoritesList.appendChild(favoriteItem);
+            }
+            
+            // Set up UI components
+            document.querySelectorAll('.ui-component').forEach(component => {
+                component.addEventListener('click', function() {
+                    const compType = this.getAttribute('data-component');
+                    let htmlCode = '';
+                    let cssCode = '';
+                    
+                    switch(compType) {
+                        case 'button':
+                            htmlCode = `<button class="custom-btn">Click Me</button>`;
+                            cssCode = `.custom-btn {
+    background: linear-gradient(to right, #4a86e8, #673ab7);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.custom-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}`;
+                            break;
+                        case 'card':
+                            htmlCode = `<div class="custom-card">
+    <h3>Card Title</h3>
+    <p>This is a sample card with some content.</p>
+</div>`;
+                            cssCode = `.custom-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    padding: 20px;
+    max-width: 300px;
+    margin: 20px;
+}
+
+.custom-card h3 {
+    margin-top: 0;
+    color: #333;
+}
+
+.custom-card p {
+    color: #666;
+}`;
+                            break;
+                        case 'navbar':
+                            htmlCode = `<nav class="custom-nav">
+    <div class="nav-brand">My Site</div>
+    <ul class="nav-menu">
+        <li><a href="#">Home</a></li>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Services</a></li>
+        <li><a href="#">Contact</a></li>
+    </ul>
+</nav>`;
+                            cssCode = `.custom-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: #4a86e8;
+    color: white;
+}
+
+.nav-brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.nav-menu {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+}
+
+.nav-menu a {
+    color: white;
+    text-decoration: none;
+    transition: opacity 0.3s;
+}
+
+.nav-menu a:hover {
+    opacity: 0.8;
+}`;
+                            break;
+                        case 'form':
+                            htmlCode = `<form class="custom-form">
+    <h3>Contact Us</h3>
+    <input type="text" placeholder="Your Name">
+    <input type="email" placeholder="Your Email">
+    <textarea placeholder="Your Message" rows="4"></textarea>
+    <button type="submit">Send Message</button>
+</form>`;
+                            cssCode = `.custom-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 400px;
+    margin: 20px;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.custom-form input, .custom-form textarea {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-family: inherit;
+}
+
+.custom-form button {
+    background-color: #4a86e8;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}`;
+                            break;
+                    }
+                    
+                    // Append the code to the current editor content
+                    editors.html.setValue(editors.html.getValue() + '\n' + htmlCode);
+                    editors.css.setValue(editors.css.getValue() + '\n' + cssCode);
+                    updatePreview();
+                });
+            });
+            
+            // Set up API client
+            document.getElementById('api-send').addEventListener('click', function() {
+                const method = document.getElementById('api-method').value;
+                const url = document.getElementById('api-url').value;
+                const body = document.getElementById('api-body').value;
+                const responseElement = document.getElementById('api-response');
+                
+                if (!url) {
+                    responseElement.textContent = 'Please enter a URL';
+                    return;
+                }
+                
+                responseElement.textContent = 'Sending request...';
+                
+                // Simple fetch implementation for demo purposes
+                setTimeout(() => {
+                    responseElement.textContent = `{
+  "status": "success",
+  "message": "API request sent successfully (simulated)",
+  "method": "${method}",
+  "url": "${url}",
+  "body": ${body ? body : 'null'}
+}`;
+                }, 1000);
+            });
+
+            // Load saved code if available
+            const savedCode = localStorage.getItem('frontendEditorCode');
+            if (savedCode) {
+                try {
+                    const codeData = JSON.parse(savedCode);
+                    editors.html.setValue(codeData.html);
+                    editors.css.setValue(codeData.css);
+                    editors.js.setValue(codeData.js);
+                    updatePreview();
+                    
+                    // Add to recent list
+                    addToRecent('Saved Project', codeData);
+                } catch (e) {
+                    console.error('Error loading saved code:', e);
+                }
+            }
+
+            // Auto-update preview on code change (with debounce)
+            let updateTimeout;
+            Object.values(editors).forEach(editor => {
+                editor.onDidChangeModelContent(() => {
+                    clearTimeout(updateTimeout);
+                    updateTimeout = setTimeout(updatePreview, 1000);
+                });
+            });
+
+            // Make panels resizable
+            const resizeHandle = document.querySelector('.resize-handle');
+            const editorContainer = document.querySelector('.editor-container');
+            let isResizing = false;
+
+            resizeHandle.addEventListener('mousedown', function(e) {
+                isResizing = true;
+                document.body.style.cursor = 'row-resize';
+                if (window.innerWidth >= 992) {
+                    document.body.style.cursor = 'col-resize';
+                }
+                
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', function(e) {
+                if (!isResizing) return;
+                
+                if (window.innerWidth >= 992) {
+                    // Horizontal resize for larger screens
+                    const container = document.querySelector('.editor-preview-container');
+                    const totalWidth = container.offsetWidth;
+                    const editorWidth = e.clientX - container.getBoundingClientRect().left;
+                    const percent = (editorWidth / totalWidth) * 100;
+                    
+                    editorContainer.style.width = `clamp(300px, ${percent}%, 70%)`;
+                } else {
+                    // Vertical resize for smaller screens
+                    const container = document.querySelector('.editor-preview-container');
+                    const totalHeight = container.offsetHeight;
+                    const editorHeight = e.clientY - container.getBoundingClientRect().top;
+                    const percent = (editorHeight / totalHeight) * 100;
+                    
+                    editorContainer.style.height = `clamp(200px, ${percent}%, 70%)`;
+                }
+            });
+
+            document.addEventListener('mouseup', function() {
+                isResizing = false;
+                document.body.style.cursor = 'default';
+            });
+        });
+    </script>
+</body>
+</html>
